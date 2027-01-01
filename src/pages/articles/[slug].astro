@@ -28,6 +28,21 @@ const { Content, headings } = await render(entry);
   </article>
 </Layout>
 
+<script>
+  // sections start collapsed; open the one a #link points to (contents list, links between sections, shared URLs)
+  const openSection = (hash: string) => {
+    const details = document.getElementById(decodeURIComponent(hash.slice(1)))?.closest("details");
+    if (details) details.open = true;
+  };
+  openSection(location.hash);
+  addEventListener("hashchange", () => openSection(location.hash));
+  // hashchange doesn't fire when the link matches the current URL, so listen for clicks too
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link) openSection(link.hash);
+  });
+</script>
+
 <style>
   /* the article itself is rendered from Markdown, out of reach of scoped styles, hence :global */
   h1 { font-size: 1.5em; margin: 0.83em 0; }

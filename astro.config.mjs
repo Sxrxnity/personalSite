@@ -3,7 +3,7 @@ import vercel from '@astrojs/vercel';
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 
-// In articles with 2+ sections, wrap each ## heading and what follows it in <details open>, so sections collapse.
+// In articles with 2+ sections, wrap each ## heading and what follows it in <details>, so sections start collapsed.
 const collapsibleSections = {
   name: 'collapsible-sections',
   after(root, ctx) {
@@ -13,7 +13,7 @@ const collapsibleSections = {
     for (const node of root.children) {
       if (isH2(node)) {
         const summary = { type: 'element', tagName: 'summary', properties: {}, children: [node] };
-        children.push({ type: 'element', tagName: 'details', properties: { open: true }, children: [summary] });
+        children.push({ type: 'element', tagName: 'details', properties: {}, children: [summary] });
       } else if (children.at(-1)?.tagName === 'details') children.at(-1).children.push(node);
       else children.push(node);
     }

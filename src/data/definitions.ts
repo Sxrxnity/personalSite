@@ -12,11 +12,13 @@ export const icons = {
 // tooltip on bold text naming a term, e.g. **First principles** or **It's physics.** (see components/Term.astro).
 export const definitions: { term: string; meaning: string; icon?: keyof typeof icons }[][] = [
   [
-    { term: "First Principles", meaning: "The fundamental nature of how things work." },
+    { term: "First Principles", meaning: "The fundamental nature of how and why things work." },
     { term: "Physics", meaning: "The 'forces' of the universe which cannot be altered." },
     { term: "Entropy", meaning: "The tendency of any system left as is, without improvement, to degrade over time." },
-    { term: "Love", meaning: "A genuine passion for what you do; the only thing that takes you to the top of any field." },
-    { term: "Order of Operations", meaning: "As in maths, the sequence in which steps must happen for an event to occur." },
+    { term: "Love",
+      meaning: "A genuine passion for what you do; not enough on its own to reach the top of any field, " +
+        "but an often overlooked requirement." },
+    { term: "Order of Operations", meaning: "The logical sequence of steps which must happen for an event to occur." },
   ],
   [
     { term: "Art", icon: "heart",
