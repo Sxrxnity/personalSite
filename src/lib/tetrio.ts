@@ -2,7 +2,9 @@
 const USER = "_serenity_";
 
 async function get(path: string) {
-  const res = await fetch(`https://ch.tetr.io/api/${path}`, { headers: { "X-Session-ID": "personal-site" } });
+  // TETR.IO answers 403 to generic user agents, Node's default included, so name this one
+  const headers = { "X-Session-ID": "personal-site", "User-Agent": "tetra-league-standings-widget/1.0" };
+  const res = await fetch(`https://ch.tetr.io/api/${path}`, { headers });
   const json = await res.json();
   if (!json.success) throw new Error(json.error?.msg ?? `HTTP ${res.status}`);
   return json.data;

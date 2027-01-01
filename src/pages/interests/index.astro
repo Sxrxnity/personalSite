@@ -5,14 +5,13 @@ import Bugs from '../../components/Bugs.astro';
 import quotesTxt from "../../data/quotes.txt?raw";
 import { getStandings } from '../../lib/tetrio';
 
-// Each interest has its own palette: bg = section background, fg = text, hi = accent.
+// Paper and ink are the site's own; each interest adds one signature accent, as [light theme, dark theme].
 const interests = [
-  { id: "reading", title: "Reading", bg: "#f3e9d2", fg: "#3e2c1c", hi: "#8b4a1f" },
-  // Tetris colours taken from TETR.IO's own stylesheet: dark plum background, hot-pink highlight
-  { id: "tetris", title: "Tetris", bg: "#16101e", fg: "#ece6f7", hi: "#ff499b" },
-  { id: "poker", title: "Poker", bg: "#0e4a2e", fg: "#f6f0dc", hi: "#e0b84c" },
-  { id: "piano", title: "Piano", bg: "#141414", fg: "#fffff0", hi: "#c9a94a" },
-  { id: "quotes", title: "Quotes", bg: "#e9e6df", fg: "#2b2b2b", hi: "#9b2d24" },
+  { id: "reading", title: "Reading", hi: ["#8a5a3c", "#c9a083"] }, // leather brown
+  { id: "tetris", title: "Tetris", hi: ["#a8527a", "#d995b5"] }, // TETR.IO's pink, muted
+  { id: "poker", title: "Poker", hi: ["#47785c", "#8fbb9f"] }, // felt green
+  { id: "piano", title: "Piano", hi: ["#80692f", "#c9b37c"] }, // brass
+  { id: "quotes", title: "Quotes", hi: ["#a04a42", "#dc9a92"] }, // seal red
 ];
 const numerals = ["I", "II", "III", "IV", "V"];
 
@@ -124,7 +123,7 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
     <!-- Pinned panel: stays on screen while scrolling; the active scene is swapped in -->
     <div class="panel">
       {interests.map((item, i) => (
-        <section class:list={["scene", { active: i === 0 }]} style={`--bg: ${item.bg}; --fg: ${item.fg}; --hi: ${item.hi}`}>
+        <section class:list={["scene", { active: i === 0 }]} style={`--hi: light-dark(${item.hi.join(", ")})`}>
           {item.id === "reading" && (
             <div class="shelf" aria-hidden="true">
               {rows.map((row) => (
@@ -222,23 +221,14 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
   const scenes = [...document.querySelectorAll(".scene")];
   const jump = document.querySelector<HTMLElement>(".jump")!;
   const jumpLinks = [...jump.querySelectorAll("a")];
-  const topbar = document.querySelector<HTMLElement>(".topbar")!;
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const scene = Number((e.target as HTMLElement).dataset.scene);
       scenes.forEach((s, j) => s.classList.toggle("active", j === scene));
-      // the jump menu marks the current interest and takes on its colours
+      // the jump menu marks the current interest and takes on its accent
       jumpLinks.forEach((a, j) => (j === scene ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-      const colours = getComputedStyle(scenes[scene]);
-      jump.style.setProperty("--seal", colours.getPropertyValue("--hi"));
-      jump.style.setProperty("--seal-bg", colours.getPropertyValue("--bg"));
-      // so does the top bar, so it reads as part of the scene in either theme
-      const [bg, fg, hi] = ["--bg", "--fg", "--hi"].map((v) => colours.getPropertyValue(v));
-      topbar.style.setProperty("--paper", bg);
-      topbar.style.setProperty("--ink", fg);
-      topbar.style.setProperty("--accent", hi);
-      topbar.style.setProperty("--wash", `color-mix(in srgb, ${fg} 35%, ${bg})`);
+      jump.style.setProperty("--seal", getComputedStyle(scenes[scene]).getPropertyValue("--hi"));
     }
   }, { rootMargin: "-50% 0px -50% 0px" });
   markers.forEach((m) => io.observe(m));
@@ -338,7 +328,6 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
     flex-direction: column;
     gap: 0.5rem;
     --seal: var(--accent);
-    --seal-bg: var(--paper);
   }
   .jump a {
     display: grid;
@@ -358,7 +347,7 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
   }
   .jump a:hover,
   .jump a:focus-visible { opacity: 1; }
-  .jump a[aria-current] { opacity: 1; background: var(--seal); color: var(--seal-bg); }
+  .jump a[aria-current] { opacity: 1; background: var(--seal); color: var(--paper); }
   /* narrower screens: the left edge belongs to the headings, so the squares sit in a row at the bottom */
   @media (max-width: 64rem) {
     .jump {
@@ -376,10 +365,9 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
     display: flex;
     flex-direction: column;
     justify-content: center;
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--paper);
     /* paint the background edge to edge without widening the page */
-    box-shadow: 0 0 0 100vmax var(--bg);
+    box-shadow: 0 0 0 100vmax var(--paper);
     clip-path: inset(0 -100vmax);
     /* the incoming scene fades in on top; the outgoing one stays solid underneath
        until the fade finishes, so the page never shows through mid-transition.
@@ -462,7 +450,7 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
     padding: 1rem 1.4rem;
     border-radius: 4px;
     /* soft backing so the drifting covers never compete with the text */
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
     font-size: 1rem;
     line-height: 1.5;
   }
@@ -540,14 +528,11 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
   .standing-num {
     font-size: clamp(3rem, 7vw, 5.5rem);
     font-weight: 700;
-    color: #fff;
-    text-shadow: 0 0 10px #fff6; /* a softer take on TETR.IO's glowing white numbers */
   }
   .standing-where { margin-left: 0.3em; font-size: clamp(1.4rem, 2.6vw, 2rem); letter-spacing: 0.04em; color: var(--hi); }
-  .standings-note { margin-top: 0.75rem !important; font-size: 1rem; letter-spacing: 0.12em; opacity: 0.55; }
+  .standings-note { margin-top: 0.75rem !important; font-size: 1rem; letter-spacing: 0.12em; opacity: 0.75; }
   .standings-invite { margin-top: 2rem !important; font-size: 1.3rem; letter-spacing: 0.06em; }
   .standings-invite a { color: var(--hi); text-underline-offset: 0.2em; }
-  .standings-invite a:hover { text-shadow: 0 0 10px color-mix(in srgb, var(--hi) 60%, transparent); }
 
   /* ---- Piano: pieces in progress ---- */
   .pieces { font-size: 1.15rem; }
@@ -600,7 +585,7 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
     line-height: 1;
     letter-spacing: 0;
     font-weight: 700;
-    color: var(--fg);
+    color: var(--ink);
   }
 
   /* narrower screens: no room beside the heading, so the right-hand content sits under it */
@@ -634,7 +619,6 @@ const builtOn = new Date().toLocaleDateString("en-AU", { day: "numeric", month: 
     font-size: 1.25rem;
     font-weight: bold;
     letter-spacing: 0.15em;
-    color: var(--fg);
   }
   .scene h2 {
     margin-top: 0;
