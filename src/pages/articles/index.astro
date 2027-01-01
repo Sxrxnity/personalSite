@@ -13,14 +13,13 @@ const categories = Object.entries(Object.groupBy(articles, (a) => a.data.categor
   <div class="lora">
     <div class="cards">
       {categories.map(([category, list]) => (
-        <details open>
+        <details>
           <summary><h2 class="category">{category}</h2>
             <span class="count">{list!.length} article{list!.length === 1 ? '' : 's'}</span></summary>
           <div class="list">
             {list!.map((a) => (
               <a class="card" href={`/articles/${a.id}/`}>
                 <h3>{a.data.title}</h3>
-                <p set:html={a.data.synopsis} />
               </a>
             ))}
           </div>
@@ -29,7 +28,7 @@ const categories = Object.entries(Object.groupBy(articles, (a) => a.data.categor
     </div>
     <section class="definitions">
       <hr />
-      <details open>
+      <details>
         <summary><h2 class="category">Definitions</h2>
           <span class="count">{definitions.flat().length} terms</span></summary>
         {definitions.map((group) => (
@@ -96,8 +95,7 @@ const categories = Object.entries(Object.groupBy(articles, (a) => a.data.categor
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 25%, var(--paper));
   }
-  .card h3 { margin: 0 0 0.5rem; font-size: 1.5em; }
-  .card p { margin: 0; font-style: italic; }
+  .card h3 { margin: 0; font-size: 1.5em; }
 
   .definitions { margin-top: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--wash); }
   .definitions hr {
