@@ -7,7 +7,6 @@ const { title, heading = true, hidden = false, back } = Astro.props;
 const path = Astro.url.pathname;
 const tabs = [
   { href: "/", label: "Home" },
-  { href: "/interests/", label: "Interests" },
   { href: "/articles/", label: "Articles" },
   { href: "/contact/", label: "Contact Me", corner: true },
 ];
@@ -101,7 +100,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     /* brush-stroke bottom edge: ink fading out at both ends */
     border-bottom: 2px solid;
     border-image: linear-gradient(90deg, transparent, var(--wash) 15%, var(--ink) 50%, var(--wash) 85%, transparent) 1;
-    transition: background-color 0.4s; /* pages may recolour it, e.g. Interests, to match each scene */
+    transition: background-color 0.4s;
   }
   nav {
     display: flex;
