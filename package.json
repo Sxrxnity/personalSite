@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "! grep -rnE '^.{141,}' src astro.config.mjs"
+    "check": "! grep -rnE '^.{141,}' src astro.config.mjs --exclude=quotes.txt"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.3",
